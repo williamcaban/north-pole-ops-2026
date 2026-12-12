@@ -192,6 +192,8 @@ const btnPlay = el('btnPlay'), btnRestart = el('btnRestart'), icoPlay = el('icoP
 let actx = null, master = null;
 function ac(){
   try{
+    /* iOS 17+: declare a playback session so WebAudio is audible past the Ring/Silent switch */
+    if(navigator.audioSession){ try{ navigator.audioSession.type = 'playback'; }catch(e){} }
     if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if(!master){ master = actx.createGain(); master.gain.value = 0.42; master.connect(actx.destination); }
     if(actx.state === 'suspended') actx.resume();
