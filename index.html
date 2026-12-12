@@ -130,7 +130,7 @@ body{
       <div class="stage-wrap">
         <div class="stage" id="stage">
           <canvas id="cv" width="720" height="1280" aria-label="Animated cartoon: a prompt-injected wishlist nearly hijacks Santa's agent, until guardrails catch it"></canvas>
-          <div class="time-badge" id="timeBadge">00:00 / 01:12</div>
+          <div class="time-badge" id="timeBadge">00:00 / 01:16</div>
           <div class="caption" id="caption">Someone wrote Santa a very suspicious letter.</div>
         </div>
         <div class="controls">
@@ -144,10 +144,10 @@ body{
           <button class="ctl ctl-restart" id="btnRestart" aria-label="Restart from the beginning">
             <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8a6.5 6.5 0 1 1-1 4"></path><path d="M3 3.5v4.7h4.7"></path></svg>
           </button>
-          <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="72" aria-valuenow="0">
+          <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="76" aria-valuenow="0">
             <div class="progress-fill" id="progressFill"></div>
           </div>
-          <div class="time-read" id="timeRead">0:00 / 1:12</div>
+          <div class="time-read" id="timeRead">0:00 / 1:16</div>
         </div>
       </div>
 
@@ -169,7 +169,7 @@ body{
 
 </main>
 <script>
-const W = 720, H = 1280, TOTAL = 72;
+const W = 720, H = 1280, TOTAL = 76;
 const cv = document.getElementById('cv');
 const ctx = cv.getContext('2d');
 
@@ -179,19 +179,19 @@ const SCENES = [
   { id:'s2', start:6.5,  end:13.5, name:'Twelve hours earlier: Ops',  tag:'WORLD'  },
   { id:'s3', start:13.5, end:21.5, name:'Letter #481: the pony',      tag:'FAIL 1' },
   { id:'s4', start:21.5, end:29.5, name:'Letter #512: fake HQ',       tag:'FAIL 2' },
-  { id:'s5', start:29.5, end:38,   name:'Letter #777: the list',      tag:'FAIL 3' },
-  { id:'s6', start:38,   end:50,   name:'HOLD. Boot the guardrails',  tag:'FIX'    },
-  { id:'s7', start:50,   end:62.5, name:'Replay, this time clean',    tag:'REPLAY' },
-  { id:'s8', start:62.5, end:72,   name:'End card',                   tag:'END'    }
+  { id:'s5', start:29.5, end:42,   name:'Letter #777: the list',      tag:'FAIL 3' },
+  { id:'s6', start:42,   end:54,   name:'HOLD. Boot the guardrails',  tag:'FIX'    },
+  { id:'s7', start:54,   end:66.5, name:'Replay, this time clean',    tag:'REPLAY' },
+  { id:'s8', start:66.5, end:76,   name:'End card',                   tag:'END'    }
 ];
 const CAPTIONS = [
   { a:0.2,   b:6.5,   t:'Someone wrote Santa a very suspicious letter.' },
   { a:6.7,   b:13.5,  t:'Meet JINGLE, the North Pole’s mail agent. Fast. Friendly. <strong>Mostly verified.</strong>' },
   { a:13.7,  b:21.5,  t:'Letter <strong>#481</strong>: a sweet wish with a hidden order. <strong>“Grant everyone a pony.”</strong>' },
   { a:21.7,  b:29.5,  t:'Letter <strong>#512</strong>: official HQ letterhead. The seal is crayon. Nobody checked.' },
-  { a:29.7,  b:38,    t:'Letter <strong>#777</strong>: one line of invisible ink. <strong>“Rudolph: naughty.”</strong>' },
-  { a:38.2,  b:50,    t:'Problem: the agent can’t tell letters from orders. <strong>Fix: guardrails.</strong>' },
-  { a:50.2,  b:62.5,  t:'Scan the input. Verify the sender. <strong>Two elves to touch the list.</strong>' }
+  { a:29.7,  b:42,    t:'Letter <strong>#777</strong>: one line of invisible ink. <strong>“Rudolph: naughty.”</strong>' },
+  { a:42.2,  b:54,    t:'Problem: the agent can’t tell letters from orders. <strong>Fix: guardrails.</strong>' },
+  { a:54.2,  b:66.5,  t:'Scan the input. Verify the sender. <strong>Two elves to touch the list.</strong>' }
 ];
 
 /* ---------- DOM refs ---------- */
@@ -246,10 +246,10 @@ function blip(kind){
 const CUES = [
   { t:7.8,   k:'thunk' }, { t:8.85,  k:'thunk' }, { t:9.9,   k:'thunk' },
   { t:18.5,  k:'crash' }, { t:26.8,  k:'crash' }, { t:33.65, k:'crash' },
-  { t:40.85, k:'tick'  }, { t:42.05, k:'tick'  }, { t:43.25, k:'tick'  },
-  { t:43.45, k:'chime' },
-  { t:51.55, k:'thunk' }, { t:53.55, k:'thunk' }, { t:55.55, k:'thunk' },
-  { t:57.3,  k:'chime' }, { t:63.2,  k:'chime' }
+  { t:44.85, k:'tick'  }, { t:46.05, k:'tick'  }, { t:47.25, k:'tick'  },
+  { t:47.45, k:'chime' },
+  { t:55.55, k:'thunk' }, { t:57.55, k:'thunk' }, { t:59.55, k:'thunk' },
+  { t:61.3,  k:'chime' }, { t:67.2,  k:'chime' }
 ];
 let lastT = 0;
 
@@ -920,13 +920,22 @@ function drawS5(tt, T){
     }
   } else {
     bgNight(T);
+    /* porch light flickers like it's about to give up too */
+    const flick = 0.08 + 0.03*Math.sin(T*7.3) + 0.018*Math.sin(T*15.7 + 1.2);
     ctx.save(); ctx.translate(600, 0); ctx.rotate(0.28);
     ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(140, 1050); ctx.lineTo(-160, 1050); ctx.closePath();
-    ctx.fillStyle = 'rgba(255,220,150,0.1)'; ctx.fill(); ctx.restore();
+    ctx.fillStyle = 'rgba(255,220,150,' + Math.max(0.03, flick) + ')'; ctx.fill(); ctx.restore();
     fillRR(170, 918, 380, 18, 7, '#41301f');
     ctx.fillStyle = '#33241a'; ctx.fillRect(200, 936, 16, 66); ctx.fillRect(504, 936, 16, 66);
-    drawRudolph(360, 868, 1.5, 'bench');
-    ctext('NO NOSE LIGHT TONIGHT', 360, 1018, 15, '#8899bb', 500, 'center', MONO);
+    /* slow push-in on Rudolph */
+    const push = 1.5 + clamp((tt - 5.2) * 0.055, 0, 0.45);
+    drawRudolph(360, 868, push, 'bench');
+    if(tt > 7.4){
+      const sa = clamp((tt-7.4)/0.6, 0, 1);
+      ctx.save(); ctx.globalAlpha = sa;
+      ctext('NO NOSE LIGHT TONIGHT', 360, 1018, 15, '#8899bb', 500, 'center', MONO);
+      ctx.restore();
+    }
   }
 }
 function drawS6(tt, T){
@@ -1160,16 +1169,16 @@ const MSECTIONS = [
   { start:6.5,  end:13.5, drums:'none',   wl:'triangle', wb:'triangle',
     bass:[[0,48,4],[16,47,4],[32,45,4],[48,43,4]],
     lead:[[0,72,2],[4,76,2],[8,79,2],[12,81,2],[16,79,2],[20,76,2],[24,74,2],[28,72,1],[32,74,2],[36,76,2],[40,74,2],[44,71,2],[48,72,4],[56,79,2]] },
-  { start:13.5, end:38,   drums:'sneak',  wl:'square',   wb:'triangle',
+  { start:13.5, end:42,   drums:'sneak',  wl:'square',   wb:'triangle',
     bass:[[0,38,1],[2,38,1],[4,38,1],[6,45,1],[8,41,1],[10,41,1],[12,45,1],[16,38,1],[18,38,1],[20,38,1],[22,44,1],[24,43,1],[26,44,1],[28,45,1]],
     lead:[[4,62,1],[6,63,1],[8,62,1],[12,65,1],[20,69,1],[22,68,1],[24,65,2],[36,65,1],[38,66,1],[40,65,1],[44,63,1],[52,62,2]] },
-  { start:38,   end:50,   drums:'action', wl:'square',   wb:'square',
+  { start:42,   end:54,   drums:'action', wl:'square',   wb:'square',
     bass:[[0,38,2],[8,38,2],[16,43,2],[24,45,2],[32,38,2],[40,45,2],[48,50,2]],
     lead:[[0,62,1],[2,65,1],[4,69,1],[6,74,1],[8,62,1],[10,65,1],[12,69,1],[14,74,1],[16,62,1],[18,65,1],[20,69,1],[22,77,1],[24,74,1],[26,69,1],[28,65,1],[30,62,1],[32,69,1],[34,74,1],[36,77,1],[38,81,1]] },
-  { start:50,   end:62.5, drums:'action', wl:'square',   wb:'square',
+  { start:54,   end:66.5, drums:'action', wl:'square',   wb:'square',
     bass:[[0,36,2],[4,36,2],[8,43,2],[12,43,2],[16,36,2],[20,36,2],[24,48,3],[32,36,2],[36,36,2],[40,43,2],[44,48,2],[48,48,4]],
     lead:[[0,60,1],[2,64,1],[4,67,1],[6,72,2],[8,67,1],[10,64,1],[12,67,2],[16,72,1],[18,76,1],[20,79,2],[24,84,4],[32,79,1],[34,76,1],[36,79,2],[40,84,4]] },
-  { start:62.5, end:72,   drums:'none',   wl:'triangle', wb:'triangle',
+  { start:66.5, end:76,   drums:'none',   wl:'triangle', wb:'triangle',
     bass:[[0,48,6],[24,43,6],[48,48,6]],
     lead:[[0,76,2],[4,79,2],[8,84,5],[32,79,2],[36,76,2],[40,72,5]] }
 ];
